@@ -1,10 +1,8 @@
-# graph.py
+from typing import Optional
 import numpy as np
 import random
-from typing import Optional
 
 class Graph:
-    """Повний неорієнтований граф з випадковими вагами ребер."""
     def __init__(self, n_vertices: int, seed: Optional[int] = None):
         self.n_vertices = n_vertices
         if seed is not None:
@@ -22,6 +20,3 @@ class Graph:
 
     def get_weight(self, u: int, v: int) -> float:
         return 0 if u == v else self.adj_matrix[u][v]
-
-    def get_neighbors(self, vertex: int) -> list[int]:
-        return [i for i in range(self.n_vertices) if i != vertex]

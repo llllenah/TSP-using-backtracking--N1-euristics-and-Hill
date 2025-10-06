@@ -1,31 +1,18 @@
-# heuristics.py
-from typing import List
+from typing import List, Callable
+import numpy as np
 
-def nearest_neighbor_heuristic(graph, current_vertex: int, candidates: List[int], 
-                               visited: List[bool], current_cost: float, max_cost: float) -> List[int]:
-    """N1: Евристика найближчого сусіда. Сортує кандидатів за відстанню від поточної вершини."""
-    return sorted(candidates, key=lambda v: graph.get_weight(current_vertex, v))
+def n1_heuristic(graph, curr: int, candidates: List[int], visited: List[bool], cost: float, max_cost: float) -> List[int]:
+    return sorted(candidates, key=lambda v: graph.get_weight(curr, v))
 
-def cheapest_insertion_heuristic(graph, current_vertex: int, candidates: List[int],
-                                 visited: List[bool], current_cost: float, max_cost: float) -> List[int]:
-    """Власна евристика: Cheapest Insertion. Пріоритизує вставку з мінімальним збільшенням вартості."""
-    if not candidates:
-        return candidates
-    n = graph.n_vertices
-    remaining = len(candidates)
-    avg_edge = 20
-    evaluations = []
-    for vertex in candidates:
-        edge_cost = graph.get_weight(current_vertex, vertex)
-        estimated_remaining = avg_edge * (remaining - 1)
-        min_return = min(graph.get_weight(v, 0) for v in candidates)
-        total_estimate = current_cost + edge_cost + estimated_remaining + min_return
-        priority = float('inf') if total_estimate > max_cost else edge_cost + 0.1 * graph.get_weight(vertex, 0)
-        evaluations.append((priority, vertex))
-    evaluations.sort()
-    return [v for _, v in evaluations]
-
-def no_heuristic(graph, current_vertex: int, candidates: List[int],
-                 visited: List[bool], current_cost: float, max_cost: float) -> List[int]:
-    """Без евристики: повертає кандидатів у початковому порядку (AS IS)."""
-    return candidates
+def custom_heuristic(graph, curr: int, candidates: List[int], visited: List[bool], cost: float, max_cost: float) -> List[int]:
+    if not candidates: return candidates
+    evals = []
+    for v in candidates:
+        edge = graph.get_weight(curr, v)
+        unvis = [u for u in range(graph.n_vertices) if not visited[u] and u != v]
+        avg_to_unvis = sum(graph.get_weight(v, u) for u in unvis) / len(unvis) if unvis else 0
+        prio = edge + 0.5 * avg_to_unvis
+        if cost + edge > max_cost: prio = float('inf')
+        evals.append((prio, v))
+    evals.sort()
+    return [v for _, v in evals]

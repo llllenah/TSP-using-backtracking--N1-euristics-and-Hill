@@ -1,10 +1,26 @@
+"""TSP solver using hill climbing with 2-opt moves and random restarts."""
+
 from typing import List, Optional
 import random
 import time
 import psutil
 
+
 class TSPHillClimbing:
-    def __init__(self, graph, max_path_length: int = 2000, max_sideways: int = 100, 
+    """Hill-climbing TSP solver with 2-opt neighborhood, sideways moves, and random restarts.
+
+    Algorithm outline:
+    1. Build an initial tour with the greedy nearest-neighbor heuristic.
+    2. Iteratively swap pairs of edges (2-opt) to reduce tour cost.
+    3. Accept sideways moves (equal cost) to escape plateaus, up to *max_sideways* per run.
+    4. Restart from a random vertex when a local optimum is reached, up to *max_restarts* times.
+    5. Return the best tour found across all restarts.
+
+    Execution is exposed as a Python generator via :meth:`solve_generator`
+    so that a GUI can replay individual steps.
+    """
+
+    def __init__(self, graph, max_path_length: int = 2000, max_sideways: int = 100,
                  max_restarts: int = 10, time_limit: int = 1800, mem_limit: int = 1024**3):
         self.graph = graph
         self.n = graph.n_vertices

@@ -1,10 +1,24 @@
-from typing import List, Callable
+"""Heuristic ordering functions for the TSP backtracking solver.
+
+Each heuristic receives the current search state and returns *candidates*
+reordered by estimated promise — lower priority first.
+"""
+
+from typing import List
 import numpy as np
 
+
 def n1_heuristic(graph, curr: int, candidates: List[int], visited: List[bool], cost: float, max_cost: float) -> List[int]:
+    """N1 (nearest-neighbor) heuristic: sort candidates by direct edge cost."""
     return sorted(candidates, key=lambda v: graph.get_weight(curr, v))
 
+
 def custom_heuristic(graph, curr: int, candidates: List[int], visited: List[bool], cost: float, max_cost: float) -> List[int]:
+    """Lookahead heuristic: rank candidates by edge cost plus average distance to remaining vertices.
+
+    Priority = edge_cost + 0.5 * avg_distance_to_unvisited.
+    Candidates whose addition would already exceed *max_cost* are pushed to the end.
+    """
     if not candidates: return candidates
     evals = []
     for v in candidates:

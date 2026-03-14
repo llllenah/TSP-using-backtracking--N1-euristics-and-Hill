@@ -1,11 +1,26 @@
+"""TSP solver using depth-first backtracking with heuristic candidate ordering."""
+
 from typing import List, Callable
 import time
 import psutil
 
 from graph import Graph
 
+
 class TSPBacktracking:
-    def __init__(self, graph: Graph, heuristic: Callable[[Graph, int, List[int], List[bool], float, float], List[int]], 
+    """Backtracking TSP solver with pluggable heuristic ordering and resource limits.
+
+    The solver performs a depth-first search over all Hamiltonian cycle
+    permutations.  Branches whose accumulated cost already exceeds
+    *max_path_length* are pruned immediately.  The *heuristic* callable
+    controls the order in which unvisited vertices are tried at each step,
+    which can dramatically reduce the number of states explored.
+
+    Execution is exposed as a Python generator via :meth:`solve_generator`
+    so that a GUI can replay individual steps.
+    """
+
+    def __init__(self, graph: Graph, heuristic: Callable[[Graph, int, List[int], List[bool], float, float], List[int]],
                  max_path_length: int = 2000, time_limit: int = 1800, mem_limit: int = 1024**3):
         self.graph = graph
         self.n = graph.n_vertices
@@ -23,6 +38,19 @@ class TSPBacktracking:
         self.start_time = 0.0
 
     def solve_generator(self, start: int):
+        """Run the solver from *start* and yield state dicts at each decision point.
+
+        Yields dicts with a ``'type'`` key.  Possible types:
+
+        - ``'state'``             — about to choose the next vertex
+        - ``'try'``               — committing to a candidate vertex
+        - ``'backtrack'``         — reverting a bad choice
+        - ``'solution_found'``    — a complete tour within budget was found
+        - ``'dead_end'``          — tour cost exceeded budget at leaf
+        - ``'no_solution_branch'``— all candidates exhausted in this branch
+        - ``'limit_reached'``     — time or memory limit exceeded
+        - ``'done'``              — final event carrying the best solution
+        """
         self.start_time = time.time()
         self.visited = [False] * self.n
         self.path = [start]

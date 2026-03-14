@@ -1,7 +1,31 @@
+"""Matplotlib-based circular graph renderer for TSP state visualization."""
+
 import numpy as np
 import matplotlib.pyplot as plt
 
+
 def plot_tsp_state(fig, ax, graph, path, candidates=None, title="TSP State", show_weights=True):
+    """Draw the current TSP state on *ax* using a circular vertex layout.
+
+    Vertex colors:
+    - **Green** — start vertex of the current path
+    - **Yellow** — vertices already in the path
+    - **Light gray** — unvisited vertices
+    - **Blue** (semi-transparent) — candidate vertices being considered
+
+    Edge colors:
+    - **Light gray** — all edges (background)
+    - **Red** — edges in the current path (with weight labels)
+
+    Args:
+        fig: Matplotlib figure (used to trigger a canvas redraw).
+        ax: Matplotlib axes to draw on (cleared before drawing).
+        graph: :class:`~graph.Graph` instance providing vertex count and edge weights.
+        path: Ordered list of vertex indices representing the current partial or complete tour.
+        candidates: Optional list of vertex indices to highlight as candidates.
+        title: Title displayed above the plot.
+        show_weights: If ``True``, draw weight labels on background edges.
+    """
     ax.clear()
     n = graph.n_vertices
     angles = np.linspace(0, 2 * np.pi, n, endpoint=False)

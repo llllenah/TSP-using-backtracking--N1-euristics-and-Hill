@@ -1,3 +1,14 @@
+"""TSP Solver GUI application.
+
+Run this module directly to launch the Tkinter interface::
+
+    python app.py
+
+The GUI lets you configure algorithm parameters, step through the solver's
+decision-making process one event at a time, and inspect statistics upon
+completion.
+"""
+
 import numpy as np
 import random
 from typing import List, Callable
